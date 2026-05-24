@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>IP Paneli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f1f5f9;
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 24px;
+            padding: 18px 24px;
+            margin-bottom: 24px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gizli-badge {
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        .istatistik {
+            background: white;
+            border-radius: 20px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            border: 1px solid #e2e8f0;
+            color: #334155;
+        }
+
+        .kart {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 10px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+            color: #1e293b;
+        }
+
+        .isim {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .ip-gizli {
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            display: inline-block;
+            color: #64748b;
+        }
+
+        .ip-acik {
+            background: #dcfce7;
+            color: #166534;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+
+        .goz-btn {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px 14px;
+            border-radius: 40px;
+        }
+
+        .sil-btn {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .aksiyon {
+            margin-top: 24px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-ikincil {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #334155;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                padding: 16px;
+            }
+            th, td {
+                font-size: 0.75rem;
+            }
+            .goz-btn {
+                font-size: 1rem;
+                padding: 4px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>IP Paneli <span class="gizli-badge">gizli</span></h1>
+        <span style="color:#64748b;">👁️ tıkla IP gör</span>
+    </div>
+    <div class="istatistik">
+        <span>📋 Toplam: <strong id="totalCount">0</strong></span>
+        <span>🌍 Kayıtlı IP'ler</span>
+    </div>
+
+    <div class="kart">
+        <table>
+            <thead>
+                <tr><th>#</th><th>İsim</th><th>Ülke</th><th>Şehir</th><th>Yaklaşık Konum</th><th>Zaman</th><th>IP</th><th></th><th></th></tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr><td colspan="9" class="empty">Kayıt yok</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="aksiyon">
+        <button class="btn-ikincil" id="refreshBtn">🔄 Yenile</button>
+        <button class="btn-ikincil" id="exportBtn">📎 Yedek Al</button>
+        <button class="btn-ikincil" id="clearAllBtn" style="color:#dc2626;">🗑️ Tümünü Sil</button>
+    </div>
+</div>
+
+<script>
+    function renderTable() {
+        const logsRaw = localStorage.getItem("visitorLogs");
+        let logs = logsRaw ? JSON.parse(logsRaw) : [];
+        const tbody = document.getElementById("tableBody");
+        const totalSpan = document.getElementById("totalCount");
+        totalSpan.innerText = logs.length;
+
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" class="empty">Kayıt yok</td></tr>';
+            return;
+        }
+
+        let html = "";
+        logs.forEach((record, idx) => {
+            const yaklasik = record.yaklasik && record.yaklasik !== "—" ? record.yaklasik.substring(0, 35) : "—";
+            html += `
+                <tr id="row-${record.id}">
+                    <td>${idx+1}</td>
+                    <td class="isim">${escapeHtml(record.isim)}</td>
+                    <td>${escapeHtml(record.ulke || "—")}</td>
+                    <td>${escapeHtml(record.sehir || "—")}</td>
+                    <td>${escapeHtml(yaklasik)}</td>
+                    <td style="font-size:0.7rem;">${escapeHtml(record.girisZamani)}</td>
+                    <td><span id="ipSpan-${record.id}" class="ip-gizli">●●●●●</span></td>
+                    <td><button class="goz-btn" data-id="${record.id}" data-ip="${record.ip}" data-state="closed">👁️‍🗨️</button></td>
+                    <td><button class="sil-btn" data-id="${record.id}">Sil</button></td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+
+        document.querySelectorAll('.goz-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = btn.getAttribute('data-id');
+                const ipAddress = btn.getAttribute('data-ip');
+                const ipSpan = document.getElementById(`ipSpan-${id}`);
+                const currentState = btn.getAttribute('data-state');
+
+                if (currentState === 'closed') {
+                    ipSpan.innerText = ipAddress;
+                    ipSpan.className = 'ip-acik';
+                    btn.innerHTML = '👁️';
+                    btn.setAttribute('data-state', 'open');
+                } else {
+                    ipSpan.innerText = '●●●●●';
+                    ipSpan.className = 'ip-gizli';
+                    btn.innerHTML = '👁️‍🗨️';
+                    btn.setAttribute('data-state', 'closed');
+                }
+            });
+        });
+
+        document.querySelectorAll('.sil-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                let currentLogs = JSON.parse(localStorage.getItem("visitorLogs") || "[]");
+                const newLogs = currentLogs.filter(r => r.id !== id);
+                localStorage.setItem("visitorLogs", JSON.stringify(newLogs));
+                renderTable();
+            });
+        });
+    }
+
+    function escapeHtml(str) {
+        if (!str) return "—";
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    document.getElementById("refreshBtn")?.addEventListener("click", renderTable);
+    document.getElementById("exportBtn")?.addEventListener("click", () => {
+        const logs = localStorage.getItem("visitorLogs");
+        if (!logs || logs === "[]") { alert("Yedek yok"); return; }
+        const blob = new Blob([logs], {type: "application/json"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `ip_panel_${Date.now()}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+    });
+    document.getElementById("clearAllBtn")?.addEventListener("click", () => {
+        if (confirm("Tüm kayıtlar silinecek. Onaylıyor musun?")) {
+            localStorage.removeItem("visitorLogs");
+            renderTable();
+        }
+    });
+
+    renderTable();
+</script>
+</body>
+</html>
